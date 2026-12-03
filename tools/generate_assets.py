@@ -1,54 +1,98 @@
-"""Generate profile README graphics: banner, stats strip, architecture (light/dark)."""
+"""Generate profile README graphics: banner with stats, principles strip, project cards, architecture."""
 import sys, pathlib
 out = pathlib.Path(sys.argv[1])
 FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif"
+MONO = "ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace"
 TEAL, GOLD = "#0d9488", "#D4AF37"
 
 def svg(w, h, body, title):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" '
             f'font-family="{FONT}" role="img" aria-label="{title}"><title>{title}</title>{body}</svg>\n')
 
-# ---------- banner (one version: a dark brand panel reads on both themes) ----------
+# ---------- theme palettes for transparent graphics ----------
+# ink/mute/line/panel/pstroke: architecture graphic. tile/tstroke/tmute/num/pill/pillink: tiles and cards.
+P = {
+ "light": dict(ink="#0f172a", mute="#475569", line="#94a3b8", panel="#f1f5f9", pstroke="#cbd5e1",
+               tile="#f8fafc", tstroke="#d0d7de", tmute="#475569", num="#0f766e", pill="#e2e8f0", pillink="#334155"),
+ "dark":  dict(ink="#f1f5f9", mute="#94a3b8", line="#64748b", panel="#161f2e", pstroke="#334155",
+               tile="#131c2b", tstroke="#30394a", tmute="#9aa7b8", num="#2dd4bf", pill="#243044", pillink="#cbd5e1"),
+}
+
+# ---------- banner (one version: a dark brand panel reads on both themes; stats sit along its bottom edge) ----------
 def banner():
-    nodes = [(905, 150), (1010, 70), (1010, 150), (1010, 230), (1115, 110), (1115, 190)]
+    H = 380
+    nodes = [(905, 135), (1010, 60), (1010, 135), (1010, 210), (1115, 97), (1115, 172)]
     edges = [(0, 1), (0, 2), (0, 3), (1, 4), (2, 4), (2, 5), (3, 5)]
     g = ''.join(f'<line x1="{nodes[a][0]}" y1="{nodes[a][1]}" x2="{nodes[b][0]}" y2="{nodes[b][1]}" stroke="#2dd4bf" stroke-opacity=".45" stroke-width="2"/>' for a, b in edges)
     for i, (x, y) in enumerate(nodes):
-        if i == 0:
-            g += f'<circle cx="{x}" cy="{y}" r="17" fill="{GOLD}"/><circle cx="{x}" cy="{y}" r="27" fill="none" stroke="{GOLD}" stroke-opacity=".35" stroke-width="2"/>'
-        else:
-            g += f'<circle cx="{x}" cy="{y}" r="11" fill="#0b1220" stroke="#2dd4bf" stroke-width="2.5"/>'
-    grid = ''.join(f'<line x1="{x}" y1="0" x2="{x}" y2="300" stroke="#94a3b8" stroke-opacity=".06"/>' for x in range(40, 1200, 40))
-    grid += ''.join(f'<line x1="0" y1="{y}" x2="1200" y2="{y}" stroke="#94a3b8" stroke-opacity=".06"/>' for y in range(20, 300, 40))
-    body = f'''<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1220"/><stop offset="1" stop-color="#0f2a33"/></linearGradient>
-<clipPath id="r"><rect width="1200" height="300" rx="18"/></clipPath></defs>
-<g clip-path="url(#r)"><rect width="1200" height="300" fill="url(#bg)"/>{grid}<rect x="0" y="0" width="8" height="300" fill="{TEAL}"/></g>
-<rect x=".5" y=".5" width="1199" height="299" rx="18" fill="none" stroke="#334155"/>
-<text x="64" y="84" font-size="17" font-weight="700" fill="#5eead4" letter-spacing="3">NITIN SINGH  ·  SOLUTIONS ARCHITECT</text>
-<text x="64" y="144" font-size="45" font-weight="800" fill="#f8fafc">Enterprise AI agent systems,</text>
-<text x="64" y="198" font-size="45" font-weight="800" fill="#f8fafc">designed <tspan fill="{GOLD}">and shipped.</tspan></text>
-<text x="64" y="246" font-size="21" fill="#cbd5e1">Keyless  ·  Zero trust  ·  Observable from the first commit</text>
-{g}'''
-    return svg(1200, 300, body, "Nitin Singh, Solutions Architect. Enterprise AI agent systems, designed and shipped. Keyless, zero trust, observable from the first commit.")
-
-# ---------- theme palettes for transparent graphics ----------
-P = {
- "light": dict(ink="#0f172a", mute="#475569", line="#94a3b8", panel="#f1f5f9", pstroke="#cbd5e1", num="#0f766e", rule="#e2e8f0"),
- "dark":  dict(ink="#f1f5f9", mute="#94a3b8", line="#64748b", panel="#161f2e", pstroke="#334155", num="#2dd4bf", rule="#263244"),
-}
-
-def stats(t):
-    p = P[t]
+        g += (f'<circle cx="{x}" cy="{y}" r="17" fill="{GOLD}"/><circle cx="{x}" cy="{y}" r="27" fill="none" stroke="{GOLD}" stroke-opacity=".35" stroke-width="2"/>'
+              if i == 0 else f'<circle cx="{x}" cy="{y}" r="11" fill="#0b1220" stroke="#2dd4bf" stroke-width="2.5"/>')
+    grid = ''.join(f'<line x1="{x}" y1="0" x2="{x}" y2="{H}" stroke="#94a3b8" stroke-opacity=".05"/>' for x in range(40, 1200, 40))
+    grid += ''.join(f'<line x1="0" y1="{y}" x2="1200" y2="{y}" stroke="#94a3b8" stroke-opacity=".05"/>' for y in range(20, H, 40))
     items = [("15+", "years building", "enterprise systems"), ("280+", "GitHub stars across", "open-source projects"),
-             ("34", "chapters in the", "agent framework course"), ("90+", "articles on architecture", "and AI agents")]
-    b = ""
-    for i, (n, a, c) in enumerate(items):
-        x = 300 * i
-        if i: b += f'<line x1="{x}" y1="22" x2="{x}" y2="118" stroke="{p["rule"]}" stroke-width="2"/>'
-        b += (f'<text x="{x+150}" y="62" text-anchor="middle" font-size="50" font-weight="800" fill="{p["num"]}">{n}</text>'
-              f'<text x="{x+150}" y="94" text-anchor="middle" font-size="18" fill="{p["mute"]}">{a}</text>'
-              f'<text x="{x+150}" y="117" text-anchor="middle" font-size="18" fill="{p["mute"]}">{c}</text>')
-    return svg(1200, 140, b, "15+ years building enterprise systems. 280+ GitHub stars across open-source projects. A 34-chapter agent framework course. 90+ articles on architecture and AI agents.")
+             ("34", "chapters in the agent", "framework course"), ("90+", "articles on architecture", "and AI agents")]
+    st = f'<rect x="0" y="268" width="1200" height="{H-268}" fill="#020617" fill-opacity=".45"/><line x1="0" y1="268" x2="1200" y2="268" stroke="#334155"/>'
+    NW, LW = 25, 7.9  # rough glyph widths for the 40px numbers and 16px labels
+    widths = [len(n) * NW + 12 + max(len(a), len(c)) * LW for n, a, c in items]
+    gap = (1200 - 64 - 48 - sum(widths)) / 3
+    x = 64
+    for (n, a, c), w in zip(items, widths):
+        off = len(n) * NW + 12
+        st += (f'<text x="{x:.0f}" y="338" font-size="40" font-weight="800" fill="#2dd4bf">{n}</text>'
+               f'<text x="{x+off:.0f}" y="318" font-size="16" fill="#cbd5e1">{a}</text>'
+               f'<text x="{x+off:.0f}" y="339" font-size="16" fill="#cbd5e1">{c}</text>')
+        x += w + gap
+    body = f'''<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1220"/><stop offset="1" stop-color="#0f2a33"/></linearGradient>
+<clipPath id="r"><rect width="1200" height="{H}" rx="18"/></clipPath></defs>
+<g clip-path="url(#r)"><rect width="1200" height="{H}" fill="url(#bg)"/>{grid}{st}<rect x="0" y="0" width="8" height="{H}" fill="{TEAL}"/></g>
+<rect x=".5" y=".5" width="1199" height="{H-1}" rx="18" fill="none" stroke="#334155"/>
+<text x="64" y="72" font-size="17" font-weight="700" fill="#5eead4" letter-spacing="3">NITIN SINGH  ·  SOLUTIONS ARCHITECT</text>
+<text x="64" y="130" font-size="45" font-weight="800" fill="#f8fafc">Enterprise AI agent systems,</text>
+<text x="64" y="184" font-size="45" font-weight="800" fill="#f8fafc">designed <tspan fill="{GOLD}">and shipped.</tspan></text>
+<text x="64" y="230" font-size="21" fill="#cbd5e1">Keyless  ·  Zero trust  ·  Observable from the first commit</text>
+{g}'''
+    return svg(1200, H, body, "Nitin Singh, Solutions Architect. Enterprise AI agent systems, designed and shipped. Keyless, zero trust, observable from the first commit. 15+ years building enterprise systems, 280+ GitHub stars, a 34-chapter agent framework course, 90+ articles.")
+
+# ---------- principles strip: four tiles, the "How I work" section ----------
+PRINCIPLES = [
+ ("Keyless", ["Managed and workload", "identity. No secrets to", "leak or rotate."]),
+ ("Zero trust", ["Every call authenticated.", "User identity carried to", "agents and tools."]),
+ ("Observable", ["Traces, logs, and token", "and cost tracking from", "the first deployment."]),
+ ("Governed AI", ["Evals, guardrails, and", "human approval on", "actions that matter."]),
+]
+def principles(t):
+    p = P[t]; b = ""; w = 285
+    for i, (title, lines) in enumerate(PRINCIPLES):
+        x = i * (w + 20)
+        b += f'<rect x="{x+1}" y="1" width="{w-2}" height="164" rx="12" fill="{p["tile"]}" stroke="{p["tstroke"]}" stroke-width="1.5"/>'
+        b += f'<rect x="{x+22}" y="22" width="34" height="5" rx="2.5" fill="{GOLD if i == 0 else TEAL}"/>'
+        b += f'<text x="{x+22}" y="62" font-size="24" font-weight="800" fill="{p["ink"]}">{title}</text>'
+        for j, l in enumerate(lines):
+            b += f'<text x="{x+22}" y="{92+j*24}" font-size="18.5" fill="{p["tmute"]}">{l}</text>'
+    return svg(1200, 166, b, "How I work. Keyless: managed and workload identity, no secrets to leak or rotate. Zero trust: every call authenticated, user identity carried to agents and tools. Observable: traces, logs, and token and cost tracking from the first deployment. Governed AI: evals, guardrails, and human approval on actions that matter.")
+
+# ---------- project cards: one SVG per repo, shown two to a row and linked to the repo ----------
+# Tags and star floors are static. Recheck them against each repo's description when editing.
+CARDS = {
+ "ms-graph-mcp": ("ms-graph-mcp", ["MCP server giving AI agents 85 Microsoft Graph tools.", "Delegated OAuth: the agent acts as the signed-in user."], ["Python", "MCP", "Entra ID"], ""),
+ "mcp-generator": ("mcp-generator", ["Turns an OpenAPI or Swagger spec into a governed,", "portable MCP tool surface."], ["TypeScript", "MCP"], ""),
+ "clean-architecture": ("clean-architecture-docker-dotnet-angular", ["Full-stack Clean Architecture reference with", "role-based access control and activity logging."], [".NET 11", "Angular 22", "PostgreSQL"], "60+ stars"),
+ "mean-docker": ("mean-docker", ["Containerized MEAN stack reference with JWT auth", "and a CI-verified quick start."], ["Angular 22", "Node 26", "MongoDB 9"], "100+ stars"),
+}
+def card(key, t):
+    p = P[t]; title, lines, tags, stars = CARDS[key]
+    b = f'<rect x="1" y="1" width="588" height="198" rx="12" fill="{p["tile"]}" stroke="{p["tstroke"]}" stroke-width="1.5"/>'
+    b += f'<text x="26" y="50" font-size="{22 if len(title) > 30 else 25}" font-weight="800" fill="{p["num"]}">{title}</text>'
+    for j, l in enumerate(lines):
+        b += f'<text x="26" y="{86+j*25}" font-size="18.5" fill="{p["ink"]}">{l}</text>'
+    x = 26
+    for tag in tags:
+        w = len(tag) * 9.4 + 22
+        b += f'<rect x="{x}" y="142" width="{w}" height="30" rx="7" fill="{p["pill"]}"/><text x="{x+w/2}" y="162" text-anchor="middle" font-size="15.5" font-family="{MONO}" fill="{p["pillink"]}">{tag}</text>'
+        x += w + 9
+    if stars:
+        b += f'<text x="564" y="163" text-anchor="end" font-size="17" font-weight="700" fill="{GOLD}">{stars}</text>'
+    return svg(590, 200, b, f'{title}: {" ".join(lines)} {", ".join(tags)}. {stars}'.strip())
 
 def arch(t):
     p = P[t]
@@ -98,5 +142,7 @@ def arch(t):
 
 (out / "banner.svg").write_text(banner())
 for t in P:
-    (out / f"stats-{t}.svg").write_text(stats(t))
+    (out / f"principles-{t}.svg").write_text(principles(t))
     (out / f"architecture-{t}.svg").write_text(arch(t))
+    for k in CARDS:
+        (out / f"card-{k}-{t}.svg").write_text(card(k, t))
