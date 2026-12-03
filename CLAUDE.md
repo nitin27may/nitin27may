@@ -25,49 +25,61 @@ pinned repos sit directly under the README as cards with live star counts. The
 README does what those cannot: positioning, proof, and how the work is done. Do
 not repeat the name as an `#` heading or put a contact row at the top.
 
+The page is kept to about two screens (roughly 1,800px at profile width). An
+earlier version ran to 3,500px with a product screenshot, a six-item project
+list, and a stack table; it was cut because it read as long rather than
+distinctive. Before adding a section, decide what it replaces.
+
 Sections, in this order:
 
-1. Banner image (`assets/banner.svg`), then one positioning paragraph, then the
-   stats strip
-2. `## How I work`: principles, with keyless and zero trust first. It sits above
-   the projects because it is the differentiator; the projects are the proof
-3. `## Selected work`: `e-commerce-agents` featured first as an `###` heading
-   with a description, stack tags, the product screenshot, and the architecture
-   graphic; then `### More projects` as a bullet list, each with a bold linked
-   repo name, a docs link where a site exists, one or two sentences, and stack
-   tags on a second line. Stack tags are inline code. Do not use a three-column
-   table here: repo names wrap badly at profile width
-4. `## Stack`: one table, five rows
-5. `## Writing`: named blog posts with links
-6. `## Work with me`: one paragraph linking to `nitinksingh.com/work/`, then the
-   contact row with icons
+1. Banner image (`assets/banner.svg`), which carries the four stats along its
+   bottom edge, then one positioning paragraph
+2. The principles strip (`assets/principles-*.svg`): four tiles, keyless and
+   zero trust first, with no heading. It sits above the projects because it is
+   the differentiator; the projects are the proof
+3. `## Selected work`: one paragraph on `e-commerce-agents` with its
+   documentation and demo links, then the architecture graphic, then four
+   project cards two to a row, then one line pointing to
+   `nitinksingh.com/projects/`
+4. `## Stack`: five lines with bold labels, joined with `<br>`. Keep each to one
+   line at profile width. This stays as real text because it is what keyword
+   readers scan
+5. `## Writing`: three named blog posts with links, then one line linking to the
+   blog and to `nitinksingh.com/work/`, then the contact row with icons
 
 ## Graphics
 
-`tools/generate_assets.py assets` writes the banner, the stats strip, and the
-architecture graphic. Edit the script and regenerate; do not hand-edit those
-SVGs.
+`tools/generate_assets.py assets` writes the banner, the principles strip, the
+project cards, and the architecture graphic. Edit the script and regenerate; do
+not hand-edit those SVGs.
 
-- The banner is one dark panel used in both themes. The stats strip and the
-  architecture graphic have `-light` and `-dark` versions, switched with a
-  `<picture>` element and `prefers-color-scheme`
+- The banner is one dark panel used in both themes. The principles strip, the
+  cards, and the architecture graphic have `-light` and `-dark` versions,
+  switched with a `<picture>` element and `prefers-color-scheme`
 - Colours follow the blog: teal `#0d9488` as the accent, gold `#D4AF37` for one
   highlight, blue for services, slate for infrastructure, green for approval
 - The stats are written as floors (15+, 280+, 90+) and are static. Recheck them
   when editing: total stars across non-fork repos, and the item count in the
-  blog feed
+  blog feed. On 2026-12-03 the star total was 281, one above the floor
+- Each project card is one SVG wrapped in a link to its repo, placed at
+  `width="49.5%"` so two sit on a row without a table. The card text (repo
+  name, description, stack tags, star floor) lives in `CARDS` in the script and
+  is repeated in the `alt` text in `README.md`; change both together
+- Text inside an SVG cannot wrap. Tile and card lines are broken by hand in the
+  script, so after changing any of them, render and check that nothing runs
+  past the edge
 - The architecture graphic replaced a Mermaid block. GitHub drew that block
   large and sparse, and can fail to render it at all, which dumps the diagram
   source into the page. Do not go back to Mermaid here
-- `assets/e-commerce-agents.png` is `docs/images/flow-product-search.png` from
-  the `e-commerce-agents` repo, scaled to 1700px wide. It has a faint vertical
-  line from the original capture; replace it when a cleaner screenshot exists
+- The product screenshot was removed: at profile width it was 535px of mostly
+  sidebar. The demo guide link in the `e-commerce-agents` paragraph replaces it
 - Every image needs `alt` text that carries the same information as the image
 
 ## Doc links are a claim about an estate
 
-Six repositories carry a `nitinksingh.com/<repo>/` documentation link. Those six
-are the ones that actually have a published doc site. Two generators, and the
+Six repositories have a published doc site at `nitinksingh.com/<repo>/`. The
+README links one of them directly (`e-commerce-agents`) and sends readers to
+`nitinksingh.com/projects/` for the rest. Two generators, and the
 split matters when a link goes dead:
 
 | Repo | Generator | Deploys |
@@ -84,8 +96,7 @@ their repo. A green CI badge on those repos says nothing about their docs.
 
 **Do not add a doc link for a repo that has no site.** Before adding one,
 confirm the site actually serves: the URL pattern is predictable, which makes it
-easy to write a link to a 404. `aspire-Microservices` is listed without a docs
-link for this reason.
+easy to write a link to a 404. `aspire-Microservices` has no doc site.
 
 ## Editing guidelines
 
@@ -95,7 +106,7 @@ link for this reason.
   keep the sentence saying so in the opening paragraph, and do not claim AWS or
   GCP project experience that the repos do not show
 - Keyless architecture and zero trust are the lead themes; keep them in the
-  opener, in "How I work", and in the featured posts
+  opener, in the principles strip, and in the featured posts
 - No third-party widgets: no stats cards, view counters, typing animations,
   streak or snake graphs, GIFs, or badge rows. Every image is a file in this repo
 - The contact row uses four icons (website, LinkedIn, X, email).
@@ -109,7 +120,7 @@ link for this reason.
   not go stale; raise them when a repo crosses the next round number. Earlier
   versions used live `img.shields.io/github/stars` badges; they were removed
   because a typo or rename degrades silently to an "invalid" badge
-- Framework versions in the stack tags must match each repo's current description
+- Framework versions in the card tags must match each repo's current description
 - Blog post titles and URLs come from the feed at
   `https://nitinksingh.com/index.xml`; do not write them from memory
 - Check layout by rendering, not by reading the Markdown: post the file to
@@ -126,7 +137,7 @@ failure mode. That site lives in the `nitin27may.github.io` repo.
 ## Voice
 
 Direct, first person, specific about what was built and why. No emojis, no
-"passionate about", no buzzword lists beyond the Stack table, which is
+"passionate about", no buzzword lists beyond the Stack section, which is
 deliberately a scannable index rather than prose.
 
 The default branch is `master`, not `main`.
@@ -139,13 +150,13 @@ Items that need input from Nitin before they can go into the README:
   used in the README (profile settings on github.com)
 - [ ] Two or three quantified outcomes from client or employer work that can be
   stated publicly, anonymized if needed (scale, cost, latency, team size). Add
-  as an "Impact" section between the opener and "Selected work"
+  as an "Impact" section between the principles strip and "Selected work"
 - [ ] Confirm the featured posts under "Writing" (currently chosen for the
   keyless, zero trust, and agent themes)
 - [ ] Pinned repos, set by hand on github.com. Pinned as of 2026-11-21:
   e-commerce-agents, mean-docker, clean-architecture-docker-dotnet-angular,
-  dictum, learnplay-ai, ms-graph-mcp. Suggested: replace dictum and learnplay-ai
-  with mcp-generator and aspire-Microservices so the pins match "Selected work"
+  dictum, learnplay-ai, ms-graph-mcp. Suggested: replace dictum or learnplay-ai
+  with mcp-generator so the pins cover every repo in "Selected work"
 - [ ] Add descriptions to `powershell-examples` and `npm-custom-module`, or
   archive them
 - [ ] `nitinksingh.com/projects/` should list the same repos as "Selected work"
